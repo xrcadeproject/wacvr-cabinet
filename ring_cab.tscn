@@ -31,6 +31,8 @@
 [ext_resource type="Script" path="res://mods/ring/scripts/panel_light.gd" id="25_panel"]
 [ext_resource type="Script" path="res://Scripts/IoBoard/GameIoBoard.cs" id="26_board"]
 [ext_resource type="Script" path="res://Scripts/Cards/CardReader.cs" id="cards_reader"]
+[ext_resource type="Script" path="res://Scripts/GameState/GameNotes.cs" id="27_gamenotes"]
+[ext_resource type="Script" path="res://mods/ring/scripts/notes.gd" id="28_notes"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_glass"]
 material = ExtResource("24_glass")
@@ -124,6 +126,13 @@ script = ExtResource("5_touchring")
 model = NodePath("../Model")
 touch_serial = NodePath("../TouchSerial")
 lights = NodePath("../RingLights")
+
+[node name="GameNotes" type="Node" parent="."]
+script = ExtResource("27_gamenotes")
+
+[node name="Notes" type="Node" parent="." node_paths=PackedStringArray("touch_cells")]
+script = ExtResource("28_notes")
+touch_cells = NodePath("../TouchRing")
 
 [node name="CabinetLight" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, 0.6)

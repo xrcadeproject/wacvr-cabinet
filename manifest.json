@@ -6,7 +6,7 @@
   "name": "WACVR",
   "author": "XRCade",
   "version": "1.0.0",
-  "min_api": 4,
+  "min_api": 5,
   "description": "Ring cabinet with 240 touch cells, LED ring and card reader",
   "scene": "ring_cab.tscn",
   "thumbnail": "thumbnail.png",

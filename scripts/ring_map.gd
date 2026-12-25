@@ -48,6 +48,17 @@ static func on_ring() -> PackedInt32Array:
 	return leds
 
 
+static func cells_of_lanes(place: int, width: int) -> PackedInt32Array:
+	var found := PackedInt32Array()
+	for offset in clampi(width, 0, COLUMNS):
+		var lane := posmod(place + offset, COLUMNS)
+		var column := posmod(14 - lane, COLUMNS)
+		for row in CELL_ROWS:
+			var cell := 121 + column + row * CELLS_PER_ROW if column < CELLS_PER_ROW else 1 + (59 - column) + row * CELLS_PER_ROW
+			found.append(cell)
+	return found
+
+
 ## 1 to 240 for a mesh that is named with the prefix and a number, 0 for anything else.
 static func cell_number(node: Node, prefix: String) -> int:
 	var mesh := node as MeshInstance3D

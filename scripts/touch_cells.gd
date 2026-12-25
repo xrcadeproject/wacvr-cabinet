@@ -19,6 +19,7 @@ var cells_built := 0
 
 var _inside := PackedInt32Array()
 var _hitboxes: Node3D
+var _areas: Array[Area3D] = []
 var _meshes: Array[MeshInstance3D] = []
 # As the model has them, before size and height are adjusted.
 var _rest: Array[Transform3D] = []
@@ -29,6 +30,7 @@ var _inward := 0.0
 
 func _ready() -> void:
 	_inside.resize(CELL_COUNT + 1)
+	_areas.resize(CELL_COUNT + 1)
 	_hitboxes = model.find_child("TouchHitbox", true, false)
 	if _hitboxes == null:
 		XRCade.Warn(self, "TouchHitbox is not in the model, touch is off")
@@ -49,15 +51,21 @@ func _build(cell: int, mesh: MeshInstance3D) -> void:
 	var area := Area3D.new()
 	area.name = "Cell%03d" % cell
 	area.monitorable = false
+	area.collision_mask |= XRCade.HandSpotMask
 	area.add_child(collision)
 	mesh.add_child(area)
 	mesh.visible = false
 	area.area_entered.connect(_on_entered.bind(cell))
 	area.area_exited.connect(_on_exited.bind(cell))
+	_areas[cell] = area
 	_meshes.append(mesh)
 	_rest.append(mesh.transform)
 	_centroids.append(_middle(shape.points))
 	cells_built += 1
+
+
+func area_of(cell: int) -> Area3D:
+	return _areas[cell] if cell >= 1 and cell < _areas.size() else null
 
 
 func set_hitboxes_visible(on: bool) -> void:
@@ -115,15 +123,13 @@ func _on_entered(hand: Area3D, cell: int) -> void:
 	_inside[cell] += 1
 	if _inside[cell] == 1:
 		set_cell(cell, true)
-	if hand.name.begins_with("L"):
-		XRCade.HapticPulse("left", "touch")
-	elif hand.name.begins_with("R"):
-		XRCade.HapticPulse("right", "touch")
+	XRCade.HandTouched(hand, _areas[cell], "glass")
 
 
-func _on_exited(_hand: Area3D, cell: int) -> void:
+func _on_exited(hand: Area3D, cell: int) -> void:
 	if _inside[cell] == 0:
 		return
 	_inside[cell] -= 1
 	if _inside[cell] == 0:
 		set_cell(cell, false)
+	XRCade.HandLeft(hand, _areas[cell], "glass")

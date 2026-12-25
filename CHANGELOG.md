@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Touch works when XRCade is busy while the game starts. The game gave up on its touch panel when an answer came late, and touch stayed off until the next start.
+- New button **Enter** on the tab **Controls**.
+
 ## 1.0.0
 
 First release as a package of its own. Before, this cabinet was a part of XRCade.

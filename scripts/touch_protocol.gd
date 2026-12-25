@@ -10,6 +10,9 @@ extends RefCounted
 ##   [34]     loop counter, always 0, which the game accepts
 ##   [35]     checksum
 ## Every checksum is the XOR of all bytes before it with bit 7 cleared.
+##
+## This runs on the port's thread. The packet of the cells belongs to the main thread and is built with
+## the static functions below, so the two threads share no mutable state.
 
 const CELLS_PER_SIDE := 120
 const PACKET_LENGTH := 36
@@ -40,78 +43,73 @@ const LATE_SECONDS := 0.05
 
 const SCANNING_NOTE := "scanning"
 
-## Bytes for the game.
-signal reply(data: PackedByteArray)
 signal logged(message: String)
-## What the running game has to be remembered by, "" for nothing.
-signal note_changed(note: String)
 
 ## The game asked for touch packets.
 var scanning := false
+## Seconds, for the moment a NEXT_READ waits. The test replaces it; the empty Callable uses the clock.
+var clock := Callable()
 
 var _side: String
-var _touch := PackedByteArray()
-# Had a command of the game, or carried on with a running one.
-var _started := false
 var _unfinished := PackedByteArray()
-var _unfinished_for := 0.0
+var _unfinished_at := 0.0
 
 
 ## Side "R" is the right half (port COM3), "L" the left one (COM4).
 func _init(side: String) -> void:
 	_side = side
-	_touch.resize(PACKET_LENGTH)
-	_touch[0] = TOUCH_HEADER
 
 
-## Cell 0 to 119 of this half.
-func set_cell(index: int, pressed: bool) -> void:
-	var at := 1 + index / 5
-	var bit := 1 << (index % 5)
-	_touch[at] = (_touch[at] | bit) if pressed else (_touch[at] & ~bit)
-
-
-func touch_packet() -> PackedByteArray:
-	var packet := _touch.duplicate()
-	packet[PACKET_LENGTH - 1] = checksum(_touch.slice(0, PACKET_LENGTH - 1))
+## A packet of one half, for the main thread.
+static func empty_packet() -> PackedByteArray:
+	var packet := PackedByteArray()
+	packet.resize(PACKET_LENGTH)
+	packet[0] = TOUCH_HEADER
 	return packet
 
 
-## The game asks for touch data once, when it starts. If it did so before XRCade was restarted, nothing
-## more will come: go on sending. The note is what was remembered for the running game.
-func carry_on(note: String) -> void:
-	if _started:
-		return
-	_started = true
-	if note == SCANNING_NOTE:
-		scanning = true
+## Cell 0 to 119 of this half, in the packet of the main thread.
+static func set_cell(packet: PackedByteArray, index: int, pressed: bool) -> void:
+	var at := 1 + index / 5
+	var bit := 1 << (index % 5)
+	packet[at] = (packet[at] | bit) if pressed else (packet[at] & ~bit)
+
+
+static func touch_packet(packet: PackedByteArray) -> PackedByteArray:
+	var complete := packet.duplicate()
+	complete[PACKET_LENGTH - 1] = checksum(packet.slice(0, PACKET_LENGTH - 1))
+	return complete
+
+
+## The game opened the port. It asks for touch data once, when it starts. If it did so before XRCade was
+## restarted, nothing more will come: go on sending. The note is what was remembered for the running game.
+func opened(note: String) -> void:
+	_unfinished = PackedByteArray()
+	scanning = note == SCANNING_NOTE
+	if scanning:
 		logged.emit("the game is already scanning")
 
 
-## One write of the game: a command byte and its payload.
-func receive(data: PackedByteArray) -> void:
+## One write of the game: a command byte and its payload. Returns the bytes to send back.
+func receive(data: PackedByteArray) -> PackedByteArray:
+	var reply := PackedByteArray()
 	if data.is_empty():
-		return
+		return reply
+	# A NEXT_READ that waited too long for its block byte is answered without it, and the bytes that
+	# arrived now are a command of their own.
+	if not _unfinished.is_empty() and _now() - _unfinished_at >= LATE_SECONDS:
+		var late := _unfinished
+		_unfinished = PackedByteArray()
+		reply = _answer(late[0], late.slice(1))
 	if not _unfinished.is_empty():
 		data = _unfinished + data
 		_unfinished = PackedByteArray()
 	if data[0] == NEXT_READ and data.size() <= 1 + BLOCK_BYTE:
 		_unfinished = data
-		_unfinished_for = 0.0
-		return
-	_answer(data[0], data.slice(1))
-
-
-## Gives up waiting for the rest of a request.
-func advance(delta: float) -> void:
-	if _unfinished.is_empty():
-		return
-	_unfinished_for += delta
-	if _unfinished_for < LATE_SECONDS:
-		return
-	var data := _unfinished
-	_unfinished = PackedByteArray()
-	_answer(data[0], data.slice(1))
+		_unfinished_at = _now()
+		return reply
+	reply.append_array(_answer(data[0], data.slice(1)))
+	return reply
 
 
 static func checksum(data: PackedByteArray) -> int:
@@ -121,51 +119,50 @@ static func checksum(data: PackedByteArray) -> int:
 	return sum & 0x7F
 
 
-func _answer(command: int, payload: PackedByteArray) -> void:
+func _now() -> float:
+	return clock.call() if clock.is_valid() else Time.get_ticks_msec() / 1000.0
+
+
+func _answer(command: int, payload: PackedByteArray) -> PackedByteArray:
 	match command:
 		GET_SYNC_BOARD_VERSION:
-			_set_scanning(false)
-			_send(command, SYNC_BOARD_VERSION.to_ascii_buffer())
+			scanning = false
 			logged.emit("get sync board version")
+			return _send(command, SYNC_BOARD_VERSION.to_ascii_buffer())
 		NEXT_READ:
-			_set_scanning(false)
+			scanning = false
 			var block := payload[BLOCK_BYTE] if payload.size() > BLOCK_BYTE else 0
 			if BLOCKS.has(block):
 				var text := BLOCKS[block].to_ascii_buffer()
 				text.append(checksum(text))
-				reply.emit(text)
+				logged.emit("next read 0x%02X" % block)
+				return text
 			logged.emit("next read 0x%02X" % block)
 		GET_UNIT_BOARD_VERSION:
-			_set_scanning(false)
-			_send(command, (SYNC_BOARD_VERSION + _side + UNIT_BOARD_VERSION.repeat(UNIT_BOARDS)).to_ascii_buffer())
+			scanning = false
 			logged.emit("get unit board version")
+			return _send(command, (SYNC_BOARD_VERSION + _side + UNIT_BOARD_VERSION.repeat(UNIT_BOARDS)).to_ascii_buffer())
 		UNKNOWN_1:
-			_set_scanning(false)
-			_send(command, PackedByteArray([0x3F]))
+			scanning = false
+			return _send(command, PackedByteArray([0x3F]))
 		UNKNOWN_2:
-			_set_scanning(false)
-			_send(command, PackedByteArray([0x00]))
+			scanning = false
+			return _send(command, PackedByteArray([0x00]))
 		START_AUTO_SCAN:
-			_send(command, PackedByteArray([0x00]))
-			_set_scanning(true)
 			logged.emit("start auto scan")
+			var reply := _send(command, PackedByteArray([0x00]))
+			scanning = true
+			return reply
 		BEGIN_WRITE, NEXT_WRITE:
 			pass
 		BAD_PACKET:
-			_set_scanning(false)
+			scanning = false
 			logged.emit("the game reported a bad packet")
+	return PackedByteArray()
 
 
-func _set_scanning(on: bool) -> void:
-	_started = true
-	if on == scanning:
-		return
-	scanning = on
-	note_changed.emit(SCANNING_NOTE if on else "")
-
-
-func _send(command: int, payload: PackedByteArray) -> void:
+func _send(command: int, payload: PackedByteArray) -> PackedByteArray:
 	var message := PackedByteArray([command])
 	message.append_array(payload)
 	message.append(checksum(message))
-	reply.emit(message)
+	return message

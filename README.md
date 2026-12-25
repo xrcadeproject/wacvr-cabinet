@@ -20,6 +20,10 @@ It needs XRCade with API 4 or newer. Settings of the cabinet from an older XRCad
 - Cells 1 to 120 are the left half, 121 to 240 the right one. Cells 1 to 30 and 121 to 150 lie next to the screen.
 - Start XRCade before the game, or restart the game when touch does not react.
 
+## Test and Service
+
+Sent as keys, the buttons only work when their keys are the ones your loader listens to: compare them on the tab **Touch and buttons**. With **Send these buttons by: I/O board** on the tab **Controls** the keys do not matter.
+
 ## Lights
 
 The ring shows the colours that the game sends to its LED board. XRCade needs a profile for the game that names the LED function, with 480 LEDs, two per cell. See [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md#led-colours). Without it, touched cells light up white and fade out.
@@ -30,9 +34,9 @@ The light lines of the control panel follow the game's I/O board (bytes 4, 5 and
 
 | Tab | Settings |
 |---|---|
-| Controls | Test, Service, Coin, Volume up and down, and whether they are sent as keys or by the I/O board |
+| Controls | Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, and whether these are sent as keys or by the I/O board |
 | Game | Program, English number format, capture frame limit, card file and card key, baud rate override |
-| Touch and buttons | Size and height of the touch cells, show touch cells, keys of the buttons (F1 to F5), I/O board |
+| Touch and buttons | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet, keys of the buttons (Enter, F1 to F5), I/O board |
 | Visuals | Brightness and warmth of the picture, fit to the opening, idle screen, statistics banner. Ring LEDs, their brightness and colours from the game, panel light, cabinet brightness. Reflections |
 
 The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.

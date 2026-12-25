@@ -7,6 +7,7 @@
   "author": "XRCade",
   "version": "1.0.0",
   "min_api": 4,
+  "description": "Ring cabinet with 240 touch cells, LED ring and card reader",
   "scene": "ring_cab.tscn",
   "thumbnail": "thumbnail.png",
   "width": 1.05

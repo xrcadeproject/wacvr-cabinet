@@ -32,6 +32,9 @@ func _add_rows() -> void:
 	page.AddButton("key_coin", "Coin", "F3", "Coin")
 	page.AddButton("key_volume_up", "Volume up", "F4", "VolumeUp")
 	page.AddButton("key_volume_down", "Volume down", "F5", "VolumeDown")
+	page.AddButton("key_enter", "Enter", "RETURN", "")
+	page.AddRows("hold_keys")
+	page.AddHeader("Operator buttons")
 	page.AddRows("buttons")
 
 	page.AddTab("Game")
@@ -45,6 +48,8 @@ func _add_rows() -> void:
 	page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 40, 1, "mm")
 	page.SetHint("touch_offset_mm", "Higher reacts before the hand reaches the ring.")
 	page.AddBool("show_hitboxes", "Show touch cells", false)
+	if XRCade.Has("hands_row"):
+		page.AddRows("hands")
 	page.AddHeader("Button keys")
 	page.AddRows("button_keys")
 	page.AddRows("io_board")

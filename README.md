@@ -11,7 +11,7 @@ A cabinet for [XRCade](https://github.com/xrcadeproject/xrcade): a ring of 240 t
 3. Put the cabinet into a place of the room.
 4. Start your game. On the page **WACVR**, tab **Game**, choose it next to **Program**.
 
-It needs XRCade with API 4 or newer. Settings of the cabinet from an older XRCade stay.
+It needs XRCade with API 5 or newer. Settings of the cabinet from an older XRCade stay.
 
 ## Touch
 
@@ -19,6 +19,10 @@ It needs XRCade with API 4 or newer. Settings of the cabinet from an older XRCad
 - The right half of the ring is on port `COM3`, the left half on `COM4`, both with 115200 baud. The PC needs no real port.
 - Cells 1 to 120 are the left half, 121 to 240 the right one. Cells 1 to 30 and 121 to 150 lie next to the screen.
 - Start XRCade before the game, or restart the game when touch does not react.
+
+## Test and Service
+
+Sent as keys, the buttons only work when their keys are the ones your loader listens to: compare them on the tab **Touch and buttons**. With **Send these buttons by: I/O board** on the tab **Controls** the keys do not matter.
 
 ## Lights
 
@@ -30,9 +34,9 @@ The light lines of the control panel follow the game's I/O board (bytes 4, 5 and
 
 | Tab | Settings |
 |---|---|
-| Controls | Test, Service, Coin, Volume up and down, and whether they are sent as keys or by the I/O board |
+| Controls | Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, and whether these are sent as keys or by the I/O board |
 | Game | Program, English number format, capture frame limit, card file and card key, baud rate override |
-| Touch and buttons | Size and height of the touch cells, show touch cells, keys of the buttons (F1 to F5), I/O board |
+| Touch and buttons | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet, keys of the buttons (Enter, F1 to F5), I/O board |
 | Visuals | Brightness and warmth of the picture, fit to the opening, idle screen, statistics banner. Ring LEDs, their brightness and colours from the game, panel light, cabinet brightness. Reflections |
 
 The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.

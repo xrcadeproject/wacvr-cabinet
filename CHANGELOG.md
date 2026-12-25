@@ -6,6 +6,11 @@
 
 - Game notes reach the ring's touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
+- New button **Enter** on the tab **Controls**.
+
+### Fixed
+
+- Touch works when XRCade is busy while the game starts. The game gave up on its touch panel when an answer came late, and touch stayed off until the next start.
 
 ## 1.0.0
 

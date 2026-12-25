@@ -9,22 +9,16 @@ const RingMap := preload("res://mods/ring/scripts/ring_map.gd")
 var failures := 0
 
 
-## A board and the bytes and the note it gave away.
+## A board and the bytes it answers with.
 class Side:
 	var board: TouchProtocol
-	var sent := PackedByteArray()
-	var note := ""
 
 	func _init(letter: String) -> void:
 		board = TouchProtocol.new(letter)
-		board.reply.connect(func(data: PackedByteArray) -> void: sent.append_array(data))
-		board.note_changed.connect(func(text: String) -> void: note = text)
 
 	## What the board answers to one write of the game.
 	func ask(bytes: Array) -> PackedByteArray:
-		sent.clear()
-		board.receive(PackedByteArray(bytes))
-		return sent
+		return board.receive(PackedByteArray(bytes))
 
 
 func _initialize() -> void:
@@ -71,18 +65,21 @@ func set_up() -> void:
 
 	check(right.ask([0x72, 0]).is_empty(), "next read waits for a late block byte")
 	check(right.ask([0, 0x31]) == second, "and answers when it is there")
+	var clock := {"now": 0.0}
+	right.board.clock = func() -> float: return clock.now
 	right.ask([0x72, 0])
-	right.board.advance(1.0)
-	check(right.sent.is_empty() and right.ask([0xA2, 0, 0, 0xA2]).size() == 3, "a request that stays incomplete does not swallow the next one")
+	clock.now = 1.0
+	check(right.ask([0xA2, 0, 0, 0xA2]) == PackedByteArray([162, 63, 29]), "a request that stays incomplete does not swallow the next one")
 
 
 func touch() -> void:
 	var right := Side.new("R")
-	right.board.carry_on("")
+	right.board.opened("")
 	check(not right.board.scanning, "no touch packets before START_AUTO_SCAN")
 	check(right.ask([0xC9, 0, 0, 0, 0, 0, 0, 0, 0, 0]) == PackedByteArray([201, 0, 73]), "start auto scan")
 	check(right.board.scanning, "scanning after START_AUTO_SCAN")
-	var idle := right.board.touch_packet()
+	var packet := TouchProtocol.empty_packet()
+	var idle := TouchProtocol.touch_packet(packet)
 	check(idle.size() == 36 and idle[0] == 0x81 and idle[35] == 0x01, "idle packet: 0x81 first, checksum 0x01")
 
 	var random := RandomNumberGenerator.new()
@@ -94,7 +91,7 @@ func touch() -> void:
 	for step in 500:
 		var cell := random.randi_range(0, 119)
 		var on := random.randi_range(0, 1) == 0
-		right.board.set_cell(cell, on)
+		TouchProtocol.set_cell(packet, cell, on)
 		var bit := cell + cell / 5 * 3 + 8
 		expected[bit / 8] = (expected[bit / 8] | 1 << bit % 8) if on else (expected[bit / 8] & ~(1 << bit % 8))
 		expected[35] = 128
@@ -102,7 +99,7 @@ func touch() -> void:
 		for byte in expected:
 			sum ^= byte
 		expected[35] = sum
-		same = same and right.board.touch_packet() == expected
+		same = same and TouchProtocol.touch_packet(packet) == expected
 	check(same, "500 random changes match the bits and the checksum of the board")
 
 	right.ask([0x9A])
@@ -112,17 +109,18 @@ func touch() -> void:
 func restart() -> void:
 	var before := Side.new("R")
 	before.ask([0xC9])
-	check(before.note != "", "scanning is remembered")
+	check(before.board.scanning, "scanning is remembered")
+	var note := TouchProtocol.SCANNING_NOTE if before.board.scanning else ""
 	var after := Side.new("R")
-	after.note = before.note
-	after.board.carry_on(before.note)
+	after.board.opened(note)
 	check(after.board.scanning, "a restarted board sends touch to a game that is already scanning")
 	after.ask([0xA0])
-	check(not after.board.scanning and after.note == "", "a new set-up by the game stops and forgets scanning")
-	after.board.carry_on(before.note)
-	check(not after.board.scanning, "and an old note does not start it again")
+	check(not after.board.scanning, "a new set-up by the game stops and forgets scanning")
+	after.ask([0x72, 0])
+	after.board.opened("")
+	check(after.ask([0xA2, 0, 0, 0xA2]).size() == 3, "half a request does not outlive the connection")
 	var fresh := Side.new("R")
-	fresh.board.carry_on("")
+	fresh.board.opened("")
 	check(not fresh.board.scanning, "a new game gets no touch before it asks")
 
 
@@ -131,13 +129,13 @@ func closed_ports() -> void:
 	var serial: Node = load("res://mods/ring/scripts/touch_serial.gd").new()
 	serial.right_port = GameSerialPort.new()
 	serial.left_port = GameSerialPort.new()
-	serial._ready()
+	serial._enter_tree()
 	for cell in [0, 1, 120, 121, 240, 241]:
 		serial.set_cell(cell, true)
 	serial._process(2.0)
-	check(not serial._left._started and not serial._right._started, "closed ports: nothing read or sent")
-	var left: PackedByteArray = serial._left.touch_packet()
-	var right: PackedByteArray = serial._right.touch_packet()
+	check(not serial.right_port.Repeating and not serial.left_port.Repeating, "closed ports: nothing is sent")
+	var left: PackedByteArray = TouchProtocol.touch_packet(serial._left_packet)
+	var right: PackedByteArray = TouchProtocol.touch_packet(serial._right_packet)
 	check(left[1] == 1 and left[24] == 16 and right[1] == 1 and right[24] == 16, "cells 1 and 120 are the ends of the left half, 121 and 240 of the right one")
 	serial.right_port.free()
 	serial.left_port.free()

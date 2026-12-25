@@ -64,9 +64,12 @@ To try the package file: `godot --headless --xr-mode off --path . --script res:/
 
 ## Release
 
-1. Raise `version` in `manifest.json` and describe the changes in `CHANGELOG.md`. Raise `min_api` when the cabinet uses something newer.
-2. Commit, then tag the commit `v` and the version, such as `v1.0.1`, and push the tag.
-3. The workflow makes the package and the release. Players get it as an update.
+Every push to `main` makes a preview, for players who chose the preview channel. For a release:
+
+1. Describe the changes below `## Unreleased` in `CHANGELOG.md`. Raise `min_api` in `manifest.json` when the cabinet uses something newer.
+2. On GitHub, open **Actions**, **Release**, **Run workflow**, choose **release** and type the version, such as `1.0.1`.
+
+The workflow sets the version, makes the package and the release. Players get it as an update.
 
 ## Licence
 

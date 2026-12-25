@@ -28,7 +28,7 @@ func _notification(what: int) -> void:
 		_capture_soon()
 
 
-func _capture_soon() -> void:
+func _capture_soon(_room_id := "") -> void:
 	_capture_in = SETTLE_SECONDS
 	set_process(true)
 

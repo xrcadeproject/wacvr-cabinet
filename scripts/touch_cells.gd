@@ -18,6 +18,7 @@ signal cell_changed(cell: int, pressed: bool)
 var cells_built := 0
 
 var _inside := PackedInt32Array()
+var _hitboxes: Node3D
 var _meshes: Array[MeshInstance3D] = []
 # As the model has them, before size and height are adjusted.
 var _rest: Array[Transform3D] = []
@@ -28,11 +29,11 @@ var _inward := 0.0
 
 func _ready() -> void:
 	_inside.resize(CELL_COUNT + 1)
-	var hitboxes := model.find_child("TouchHitbox", true, false)
-	if hitboxes == null:
+	_hitboxes = model.find_child("TouchHitbox", true, false)
+	if _hitboxes == null:
 		XRCade.Warn(self, "TouchHitbox is not in the model, touch is off")
 		return
-	for child in hitboxes.get_children():
+	for child in _hitboxes.get_children():
 		var cell := RingMap.cell_number(child, "Touch_")
 		if cell == 0:
 			continue
@@ -71,7 +72,7 @@ func set_hitbox_adjust(size_scale: float, inward: float) -> void:
 		return
 	_size_scale = size_scale
 	_inward = inward
-	var place: Transform3D = (_meshes[0].get_parent() as Node3D).global_transform
+	var place: Transform3D = _hitboxes.global_transform
 	var back := place.affine_inverse()
 	var middles := PackedVector3Array()
 	for i in _meshes.size():

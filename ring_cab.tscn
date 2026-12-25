@@ -63,7 +63,6 @@ disabled = true
 
 [node name="GameCapture" type="Node" parent="."]
 script = ExtResource("3_capture")
-target = ""
 apply_to_material = ExtResource("2_display")
 material_property = &"emission_texture"
 

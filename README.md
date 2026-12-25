@@ -1,0 +1,73 @@
+# WACVR cabinet
+
+A cabinet for [XRCade](https://github.com/xrcadeproject/xrcade): a ring of 240 touch cells around a round screen. XRCade shows the picture of the game that runs on your PC and passes on touch, buttons, lights and cards. This repository has no game in it.
+
+![The cabinet](thumbnail.png)
+
+## Install
+
+1. In XRCade, open **Cabinets** on the settings panel and press **Add from GitHub**.
+2. Paste `https://github.com/xrcadeproject/wacvr-cabinet`.
+3. Put the cabinet into a place of the room.
+4. Start your game. On the page **WACVR**, tab **Game**, choose it next to **Program**.
+
+It needs XRCade with API 4 or newer. Settings of the cabinet from an older XRCade stay.
+
+## Touch
+
+- The game must open the touch ports itself. If a loader or an IO DLL emulates the touch panel, turn that emulation off.
+- The right half of the ring is on port `COM3`, the left half on `COM4`, both with 115200 baud. The PC needs no real port.
+- Cells 1 to 120 are the left half, 121 to 240 the right one. Cells 1 to 30 and 121 to 150 lie next to the screen.
+- Start XRCade before the game, or restart the game when touch does not react.
+
+## Lights
+
+The ring shows the colours that the game sends to its LED board. XRCade needs a profile for the game that names the LED function, with 480 LEDs, two per cell. See [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md#led-colours). Without it, touched cells light up white and fade out.
+
+The light lines of the control panel follow the game's I/O board (bytes 4, 5 and 6 of the `Unique` outputs). They are white until the game sends a colour.
+
+## Settings
+
+| Tab | Settings |
+|---|---|
+| Controls | Test, Service, Coin, Volume up and down, and whether they are sent as keys or by the I/O board |
+| Game | Program, English number format, capture frame limit, card file and card key, baud rate override |
+| Touch and buttons | Size and height of the touch cells, show touch cells, keys of the buttons (F1 to F5), I/O board |
+| Visuals | Brightness and warmth of the picture, fit to the opening, idle screen, statistics banner. Ring LEDs, their brightness and colours from the game, panel light, cabinet brightness. Reflections |
+
+The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.
+
+## Develop
+
+1. Set up an XRCade checkout, see its [README](https://github.com/xrcadeproject/xrcade#readme).
+2. Clone this repository to `mods/ring` in it: `git clone https://github.com/xrcadeproject/wacvr-cabinet mods/ring`
+3. Open the project in Godot once, so that the files are imported. The cabinet is in the list like any other.
+
+| Path | What |
+|---|---|
+| `ring_cab.tscn` | The cabinet |
+| `scripts/` | GDScript. No C#: a package cannot have it |
+| `Models/` | The model and its textures |
+| `Source/` | Where the model comes from. Not part of the package |
+| `tools/generate-ring-cabinet.py` | Makes the model and its collision shapes in Blender |
+| `tests/` | Test of the touch protocol and the LED order, without a game |
+
+Run the test from the folder of the XRCade project:
+
+```powershell
+godot --headless --xr-mode off --audio-driver Dummy --path . --script res://mods/ring/tests/touch_test.gd
+```
+
+How cabinets are made and which nodes they can use: [creating-cabinets.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/creating-cabinets.md), [api.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/api.md).
+
+To try the package file: `godot --headless --xr-mode off --path . --script res://addons/xrcade_kit/export_package.gd -- --id=ring --out=ring.xrcade`
+
+## Release
+
+1. Raise `version` in `manifest.json` and describe the changes in `CHANGELOG.md`. Raise `min_api` when the cabinet uses something newer.
+2. Commit, then tag the commit `v` and the version, such as `v1.0.1`, and push the tag.
+3. The workflow makes the package and the release. Players get it as an update.
+
+## Licence
+
+GPL-3.0, see [LICENSE](LICENSE).

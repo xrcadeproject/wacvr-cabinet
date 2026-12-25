@@ -1,0 +1,6 @@
+.godot/
+*.xrcade
+*.tmp
+*.log
+*.blend1
+__pycache__/

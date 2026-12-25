@@ -1,0 +1,88 @@
+extends Node
+## The WACVR page of the settings panel: its rows, and what they do to the cabinet.
+
+const TouchCells := preload("res://mods/ring/scripts/touch_cells.gd")
+const RingLights := preload("res://mods/ring/scripts/lights.gd")
+const Mirror := preload("res://mods/ring/scripts/mirror.gd")
+const PanelLight := preload("res://mods/ring/scripts/panel_light.gd")
+
+@export var page: CabinetSettings
+@export var touch_cells: TouchCells
+@export var lights: RingLights
+@export var panel_light: PanelLight
+@export var mirror: Mirror
+@export var cabinet_light: Light3D
+@export var idle_screen: Node
+@export var circle_fit: Node
+@export var banner: Node
+
+@onready var _cabinet_light_energy := cabinet_light.light_energy
+
+
+func _ready() -> void:
+	_add_rows()
+	page.setting_changed.connect(func(_name: String, _value: Variant) -> void: _apply())
+	_apply()
+
+
+func _add_rows() -> void:
+	page.AddTab("Controls")
+	page.AddButton("key_test", "Test", "F1", "Test")
+	page.AddButton("key_service", "Service", "F2", "Service")
+	page.AddButton("key_coin", "Coin", "F3", "Coin")
+	page.AddButton("key_volume_up", "Volume up", "F4", "VolumeUp")
+	page.AddButton("key_volume_down", "Volume down", "F5", "VolumeDown")
+	page.AddRows("buttons")
+
+	page.AddTab("Game")
+	page.AddRows("program")
+	page.AddRows("frame_limit")
+	page.AddRows("card_reader")
+	page.AddRows("serial_ports")
+
+	page.AddTab("Touch and buttons")
+	page.AddNumber("touch_size", "Touch cell size", 100, 50, 200, 5, "%")
+	page.AddNumber("touch_offset_mm", "Touch height", 0, -20, 40, 1, "mm")
+	page.SetHint("touch_offset_mm", "Higher reacts before the hand reaches the ring.")
+	page.AddBool("show_hitboxes", "Show touch cells", false)
+	page.AddHeader("Button keys")
+	page.AddRows("button_keys")
+	page.AddRows("io_board")
+
+	page.AddTab("Visuals")
+	page.AddHeader("Screen")
+	page.AddRows("picture")
+	page.AddBool("fit_picture", "Fit play field to the opening", true)
+	page.AddNumber("idle_timeout", "Idle screen after", 5, 0, 60, 1, "s")
+	page.SetMinText("idle_timeout", "Never")
+	page.SetHint("idle_timeout", "How long the last picture stays when the game sends no frames.")
+	page.AddNumberedChoice("statistics", "Statistics banner", ["Off", "While playing", "Always"], 1)
+	page.AddHeader("Lights")
+	page.AddBool("leds", "Ring LEDs", true)
+	page.AddNumber("led_brightness", "Ring LED brightness", 2, 0.1, 8, 0.1, "x")
+	page.SetNeeds("led_brightness", "leds")
+	page.AddBool("use_game_leds", "LED colours from the game", true)
+	page.SetHint("use_game_leds", "When off, touched cells light up white.")
+	page.AddNumber("panel_light", "Panel light brightness", 1.5, 0, 4, 0.1, "x")
+	page.AddBool("panel_light_from_game", "Panel light colour from the game", true)
+	page.AddNumber("cabinet_light_brightness", "Cabinet brightness", 1, 0, 4, 0.1, "x")
+	page.AddHeader("Surfaces")
+	page.AddNumber("reflections", "Reflections", 1, 0, 2, 0.1, "x")
+	page.SetMinText("reflections", "Off")
+
+
+func _apply() -> void:
+	touch_cells.set_hitbox_adjust(page.GetValue("touch_size") / 100.0, page.GetValue("touch_offset_mm") / 1000.0)
+	touch_cells.set_hitboxes_visible(page.GetValue("show_hitboxes"))
+	lights.use_game_leds = page.GetValue("use_game_leds")
+	lights.brightness = page.GetValue("led_brightness") if page.GetValue("leds") else 0.0
+	panel_light.use_game_color = page.GetValue("panel_light_from_game")
+	panel_light.brightness = page.GetValue("panel_light")
+	mirror.strength = page.GetValue("reflections")
+	mirror.set_tint(page.GetPictureColor())
+	page.ApplyPicture(idle_screen.DisplayMaterial)
+	idle_screen.SetTint(page.GetPictureColor())
+	idle_screen.IdleTimeout = page.GetValue("idle_timeout")
+	cabinet_light.light_energy = _cabinet_light_energy * page.GetValue("cabinet_light_brightness")
+	circle_fit.Enabled = page.GetValue("fit_picture")
+	banner.Mode = page.GetValue("statistics")

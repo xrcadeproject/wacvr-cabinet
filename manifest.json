@@ -1,0 +1,13 @@
+{
+  "$schema": "../../docs/package-manifest.schema.json",
+  "format": 1,
+  "type": "cabinet",
+  "id": "ring",
+  "name": "WACVR",
+  "author": "XRCade",
+  "version": "1.0.0",
+  "min_api": 4,
+  "scene": "ring_cab.tscn",
+  "thumbnail": "thumbnail.png",
+  "width": 1.05
+}

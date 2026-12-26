@@ -7,6 +7,11 @@
 - Game notes reach the ring's touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
 - New button **Enter** on the tab **Controls**.
+- **Cabinet lights** on the tab **Visuals** turns all lights on or off.
+
+### Changed
+
+- The lights are off until you turn **Cabinet lights** on. The game picture stays on.
 
 ### Fixed
 

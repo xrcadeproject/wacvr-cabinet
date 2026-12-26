@@ -14,6 +14,8 @@ uniform float grain_strength : hint_range(0.0, 2.0) = 0.7;
 uniform float glow_energy = 1.0;
 // Light of the lines on the control panel, set by RingPanelLight. Linear, like the dimmed LEDs behind them.
 uniform vec3 panel_light = vec3(1.0);
+// 1 while the cabinet lights are on.
+uniform float light_master = 0.0;
 
 const vec4 PANEL_AREA = vec4(0.150, 0.290, 0.3795, 0.680); // where the control panel is in the artwork
 const float GRAIN_TILE = 0.12; // metres
@@ -46,7 +48,7 @@ void fragment() {
 	bump += (grain() * 2.0 - 1.0) * grain_strength;
 	ALBEDO = texture(artwork, UV).rgb;
 	vec2 in_panel = step(PANEL_AREA.xy, UV) * step(UV, PANEL_AREA.zw);
-	EMISSION = texture(glow, UV).rgb * glow_energy * mix(vec3(1.0), panel_light, in_panel.x * in_panel.y);
+	EMISSION = texture(glow, UV).rgb * glow_energy * mix(vec3(1.0), panel_light, in_panel.x * in_panel.y) * light_master;
 	NORMAL_MAP = vec3(bump * 0.5 + 0.5, 1.0);
 	AO = light;
 	AO_LIGHT_AFFECT = 0.35;

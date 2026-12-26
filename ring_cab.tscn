@@ -180,6 +180,7 @@ panel_light = NodePath("../../PanelLight")
 mirror = NodePath("../../Mirror")
 cabinet_light = NodePath("../../CabinetLight")
 idle_screen = NodePath("../../IdleScreen")
+glowing = Array[ShaderMaterial]([ExtResource("19_body"), ExtResource("20_parts")])
 circle_fit = NodePath("../../CircleFit")
 banner = NodePath("../../ScoreBanner")
 

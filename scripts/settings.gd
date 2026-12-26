@@ -13,6 +13,8 @@ const PanelLight := preload("res://mods/ring/scripts/panel_light.gd")
 @export var mirror: Mirror
 @export var cabinet_light: Light3D
 @export var idle_screen: Node
+## Materials with parts that glow on their own.
+@export var glowing: Array[ShaderMaterial]
 @export var circle_fit: Node
 @export var banner: Node
 
@@ -63,14 +65,18 @@ func _add_rows() -> void:
 	page.SetHint("idle_timeout", "How long the last picture stays when the game sends no frames.")
 	page.AddNumberedChoice("statistics", "Statistics banner", ["Off", "While playing", "Always"], 1)
 	page.AddHeader("Lights")
+	page.AddBool("lights", "Cabinet lights", false)
 	page.AddBool("leds", "Ring LEDs", true)
+	page.SetNeeds("leds", "lights")
 	page.AddNumber("led_brightness", "Ring LED brightness", 2, 0.1, 8, 0.1, "x")
 	page.SetNeeds("led_brightness", "leds")
 	page.AddBool("use_game_leds", "LED colours from the game", true)
 	page.SetHint("use_game_leds", "When off, touched cells light up white.")
 	page.AddNumber("panel_light", "Panel light brightness", 1.5, 0, 4, 0.1, "x")
+	page.SetNeeds("panel_light", "lights")
 	page.AddBool("panel_light_from_game", "Panel light colour from the game", true)
 	page.AddNumber("cabinet_light_brightness", "Cabinet brightness", 1, 0, 4, 0.1, "x")
+	page.SetNeeds("cabinet_light_brightness", "lights")
 	page.AddHeader("Surfaces")
 	page.AddNumber("reflections", "Reflections", 1, 0, 2, 0.1, "x")
 	page.SetMinText("reflections", "Off")
@@ -79,15 +85,28 @@ func _add_rows() -> void:
 func _apply() -> void:
 	touch_cells.set_hitbox_adjust(page.GetValue("touch_size") / 100.0, page.GetValue("touch_offset_mm") / 1000.0)
 	touch_cells.set_hitboxes_visible(page.GetValue("show_hitboxes"))
+	var lights_on: bool = page.GetValue("lights")
 	lights.use_game_leds = page.GetValue("use_game_leds")
-	lights.brightness = page.GetValue("led_brightness") if page.GetValue("leds") else 0.0
+	lights.brightness = page.GetValue("led_brightness") if lights_on and page.GetValue("leds") else 0.0
 	panel_light.use_game_color = page.GetValue("panel_light_from_game")
-	panel_light.brightness = page.GetValue("panel_light")
+	panel_light.brightness = page.GetValue("panel_light") if lights_on else 0.0
 	mirror.strength = page.GetValue("reflections")
 	mirror.set_tint(page.GetPictureColor())
 	page.ApplyPicture(idle_screen.DisplayMaterial)
 	idle_screen.SetTint(page.GetPictureColor())
 	idle_screen.IdleTimeout = page.GetValue("idle_timeout")
+	cabinet_light.visible = lights_on
 	cabinet_light.light_energy = _cabinet_light_energy * page.GetValue("cabinet_light_brightness")
+	_show_glow(lights_on)
 	circle_fit.Enabled = page.GetValue("fit_picture")
 	banner.Mode = page.GetValue("statistics")
+
+
+# The materials are shared with the next instance of the scene.
+func _exit_tree() -> void:
+	_show_glow(false)
+
+
+func _show_glow(on: bool) -> void:
+	for material in glowing:
+		material.set_shader_parameter(&"light_master", 1.0 if on else 0.0)

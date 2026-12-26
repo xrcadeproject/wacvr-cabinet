@@ -7,6 +7,8 @@ shader_type spatial;
 uniform sampler2D surface_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D orm : hint_default_white, filter_linear_mipmap_anisotropic, repeat_enable; // cavity, roughness, metallic
 uniform float strip_energy = 1.4;
+// 1 while the cabinet lights are on.
+uniform float light_master = 0.0;
 
 void fragment() {
 	vec3 surface = texture(orm, UV).rgb;
@@ -39,5 +41,6 @@ void fragment() {
 		vec3 spill = cell_light(at.xy, 0.85) * exp(-max(around - 0.424, 0.0) * 28.0) * 0.22 + cell_light(-at.xy, 0.7) * 0.05;
 		EMISSION += ALBEDO * spill * lip * rim;
 	}
+	EMISSION *= light_master;
 	RADIANCE = vec4(light * surface.r, 1.0);
 }

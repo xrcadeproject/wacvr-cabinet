@@ -57,6 +57,20 @@ func notes() -> void:
 	game_notes.ShowNotes(initial)
 	check(notes.cell_kinds == {135: "hold", 165: "hold", 195: "hold", 225: "hold", 134: "tap", 164: "tap", 194: "tap", 224: "tap"}, "hold wins over tap on one cell")
 
+	var mixed: Array[Dictionary] = [
+		{"id": 3, "player": 1, "kind": "trace", "type": "chain", "area": "", "place": 0, "width": 2},
+		{"id": 4, "player": 1, "kind": "swipe", "type": "slide", "area": "", "place": 0, "width": 1},
+	]
+	game_notes.ShowNotes(mixed)
+	check(notes.cell_kinds.get(135) == "swipe" and notes._types.get(135) == "slide", "a slide wins over a chain on one cell")
+	check(notes.cell_kinds.get(134) == "trace" and notes._types.get(134) == "chain", "the chain stays beside it")
+	mixed[1]["type"] = "snap"
+	game_notes.ShowNotes(mixed)
+	check(notes._types.get(135) == "snap", "another type of the same kind is passed on")
+	var page: Node = cabinet.find_children("*", "CabinetSettings", true, false)[0]
+	for type: String in ["tap", "hold", "slide", "snap", "chain", "glass"]:
+		check(page.GetValue("vibration_" + type) == 1.0, "strength of %s starts at 100 %%" % type)
+
 	var moved: Array[Dictionary] = [
 		{"id": 2, "player": 1, "kind": "hold", "area": "", "place": 15, "width": 1},
 	]

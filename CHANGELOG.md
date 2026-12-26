@@ -8,6 +8,7 @@
 - Sticky hands, touch area and note haptics need XRCade API 5.
 - New button **Enter** on the tab **Controls**.
 - **Cabinet lights** on the tab **Visuals** turns all lights on or off.
+- New tab **Vibration**: a strength for taps, holds, slides, snaps, chains and the touch itself.
 
 ### Changed
 

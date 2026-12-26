@@ -56,6 +56,16 @@ func _add_rows() -> void:
 	page.AddRows("button_keys")
 	page.AddRows("io_board")
 
+	page.AddTab("Vibration")
+	page.AddHeader("Notes")
+	page.AddVibration("tap", "Tap")
+	page.AddVibration("hold", "Hold")
+	page.AddVibration("slide", "Slide")
+	page.AddVibration("snap", "Snap")
+	page.AddVibration("chain", "Chain")
+	page.AddHeader("Hands")
+	page.AddVibration("glass", "Touching the ring")
+
 	page.AddTab("Visuals")
 	page.AddHeader("Screen")
 	page.AddRows("picture")

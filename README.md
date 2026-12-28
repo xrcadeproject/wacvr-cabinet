@@ -11,7 +11,7 @@ Based on [WACVR](https://github.com/xiaopeng12138/WACVR) by [xiaopeng12138](http
 1. In XRCade, open **Cabinets** on the settings panel and press **Add from GitHub**.
 2. Paste `https://github.com/xrcadeproject/wacvr-cabinet`.
 3. Put the cabinet into a place of the room.
-4. Start your game. On the page **WACVR**, tab **Game**, choose it next to **Program**.
+4. Start your game. On the page **WACVR**, press **Choose game…** and pick it.
 
 It needs XRCade with API 5 or newer. Settings of the cabinet from an older XRCade stay.
 
@@ -24,13 +24,13 @@ It needs XRCade with API 5 or newer. Settings of the cabinet from an older XRCad
 
 ## Test and Service
 
-Sent as keys, the buttons only work when their keys are the ones your loader listens to: compare them on the tab **Touch and buttons**. With **Send these buttons by: I/O board** on the tab **Controls** the keys do not matter.
+Sent as keys, the buttons only work when their keys are the ones your loader listens to: compare them on the tab **Setup**, group **Button keys**. With **Send operator buttons by: I/O board**, on the tab **Setup**, group **I/O board**, the keys do not matter.
 
 ## Lights
 
 The ring shows the colours that the game sends to its LED board. XRCade needs a profile for the game that names the LED function, with 480 LEDs, two per cell. See [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md#led-colours). Without it, touched cells light up white and fade out.
 
-All lights are off until you turn on **Cabinet lights** on the tab **Visuals**.
+**Cabinet lights** is on by default. The lights are dark while the game does not run and light up when it runs.
 
 The light lines of the control panel follow the game's I/O board (bytes 4, 5 and 6 of the `Unique` outputs). They are white until the game sends a colour.
 
@@ -38,10 +38,10 @@ The light lines of the control panel follow the game's I/O board (bytes 4, 5 and
 
 | Tab | Settings |
 |---|---|
-| Controls | Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, and whether these are sent as keys or by the I/O board |
-| Game | Program, English number format, capture frame limit, card file and card key, baud rate override |
-| Touch and buttons | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet, keys of the buttons (Enter, F1 to F5), I/O board |
-| Visuals | Brightness and warmth of the picture, fit to the opening, idle screen, statistics banner. Cabinet lights on or off, ring LEDs, their brightness and colours from the game, panel light, cabinet brightness. Reflections |
+| Play | **Start game** and **Stop game**, with whether the game is off, starting, running or stopping. Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, sent as keys or by the I/O board |
+| Look | Brightness and warmth of the picture, statistics banner, cabinet lights (on by default; dark while the game does not run), ring LED brightness. Groups: ring LEDs, their colours from the game, panel light, cabinet brightness (More lights); fit to the opening, idle screen, reflections (Screen) |
+| Touch | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet. Group: the vibration strength of the touch, taps, holds, slides, snaps and chains (Vibration) |
+| Setup | Program and start file. Groups: card file and card key (Card reader); keys of the buttons (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
 
 The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.
 

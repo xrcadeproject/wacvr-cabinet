@@ -7,13 +7,15 @@
 - Credits for the original [WACVR](https://github.com/xiaopeng12138/WACVR) and the people who made it, in `CREDITS.md`.
 - Game notes reach the ring's touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
-- New button **Enter** on the tab **Controls**.
-- **Cabinet lights** on the tab **Visuals** turns all lights on or off.
-- New tab **Vibration**: a strength for taps, holds, slides, snaps, chains and the touch itself.
+- New button **Enter** on the tab **Play**.
+- **Cabinet lights** on the tab **Look** turns all lights on or off.
+- New group **Vibration** on the tab **Touch**: a strength for taps, holds, slides, snaps, chains and the touch itself.
+- **Start game** and **Stop game** on the tab **Play**, with whether the game is off, starting, running or stopping. **Setup** holds the program, the card reader, the button keys, the I/O board and the advanced rows.
 
 ### Changed
 
-- The lights are off until you turn **Cabinet lights** on. The game picture stays on.
+- The settings are on the tabs **Play**, **Look**, **Touch** and **Setup**. Rows that few players need sit in groups that open when pressed.
+- **Cabinet lights** is on by default. The lights are dark while the game does not run and light up when it runs. The game picture stays on.
 
 ### Fixed
 

@@ -41,7 +41,7 @@ The light lines of the control panel follow the game's I/O board (bytes 4, 5 and
 | Play | **Start game** and **Stop game**, with whether the game is off, starting, running or stopping. Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, sent as keys or by the I/O board |
 | Look | Brightness and warmth of the picture, statistics banner, cabinet lights (on by default; dark while the game does not run), ring LED brightness. Groups: ring LEDs, their colours from the game, panel light, cabinet brightness (More lights); fit to the opening, idle screen, reflections (Screen) |
 | Touch | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet. Group: the vibration strength of the touch, taps, holds, slides, snaps and chains (Vibration) |
-| Setup | Program and start file. Groups: card file and card key (Card reader); keys of the buttons (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
+| Setup | Program, start file and custom resolution. Groups: card file and card key (Card reader); keys of the buttons (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
 
 The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.
 

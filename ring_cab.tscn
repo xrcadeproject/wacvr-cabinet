@@ -85,6 +85,8 @@ Screen = NodePath("../Model/Body/Screen")
 Material = ExtResource("2_display")
 Opening = NodePath("../Opening")
 OpeningRadius = 0.2965
+KnownCircle = Vector3(0.5, 0.8356, 0.491)
+KnownAspect = 1.77778
 
 [node name="ScoreBanner" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Capture", "Fit", "GameState")]
 transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 2.03, 0.0)
@@ -170,6 +172,8 @@ script = ExtResource("8_page")
 Capture = NodePath("../GameCapture")
 PageIcon = "Ring"
 PageOrder = 110
+GameResolution = Vector2i(1080, 1920)
+MinResolutionScale = 0.45
 
 [node name="Rows" type="Node" parent="Settings" node_paths=PackedStringArray("page", "touch_cells", "lights", "panel_light", "mirror", "cabinet_light", "idle_screen", "circle_fit", "banner")]
 script = ExtResource("9_settings")

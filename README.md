@@ -2,6 +2,8 @@
 
 A cabinet for [XRCade](https://github.com/xrcadeproject/xrcade): a ring of 240 touch cells around a round screen. XRCade shows the picture of the game that runs on your PC and passes on touch, buttons, lights and cards. This repository has no game in it.
 
+Based on [WACVR](https://github.com/xiaopeng12138/WACVR) by [xiaopeng12138](https://github.com/xiaopeng12138) and contributors, see [Credits](#credits).
+
 ![The cabinet](thumbnail.png)
 
 ## Install
@@ -78,6 +80,10 @@ Every push to `main` makes a preview, for players who chose the preview channel.
 2. On GitHub, open **Actions**, **Release**, **Run workflow**, choose **release** and type the version, such as `1.0.1`.
 
 The workflow sets the version, makes the package and the release. Players get it as an update.
+
+## Credits
+
+The model, textures and touch protocol data come from the original [WACVR](https://github.com/xiaopeng12138/WACVR) (GPL-3.0). Design by [V17AMax](https://github.com/V17AMax), rework of the model and textures by [Yasu3D](https://github.com/Yasu3D). What was used and everybody who contributed: [CREDITS.md](CREDITS.md).
 
 ## Licence
 

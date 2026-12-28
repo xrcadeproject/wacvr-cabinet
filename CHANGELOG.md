@@ -4,6 +4,7 @@
 
 ### Added
 
+- Credits for the original [WACVR](https://github.com/xiaopeng12138/WACVR) and the people who made it, in `CREDITS.md`.
 - Game notes reach the ring's touch cells.
 - Sticky hands, touch area and note haptics need XRCade API 5.
 - New button **Enter** on the tab **Controls**.

@@ -12,6 +12,7 @@
 - New group **Vibration** on the tab **Touch**: a strength for taps, holds, slides, snaps, chains and the touch itself.
 - **Start game** and **Stop game** on the tab **Play**, with whether the game is off, starting, running or stopping. **Setup** holds the program, the card reader, the button keys, the I/O board and the advanced rows.
 - **Custom resolution** on the tab **Setup** sizes the game's window, from 45% to 400% of 1080 × 1920. Off keeps the game's own size.
+- **3D effect (experimental)** on the tab **Look**, off by default: one switch and one **Depth** slider. During a song the picture goes back behind the glass as a measured tunnel; in every other screen it is shown as 2.5D layers.
 
 ### Changed
 

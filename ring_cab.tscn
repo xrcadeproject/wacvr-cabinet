@@ -33,6 +33,9 @@
 [ext_resource type="Script" path="res://Scripts/Cards/CardReader.cs" id="cards_reader"]
 [ext_resource type="Script" path="res://Scripts/GameState/GameNotes.cs" id="27_gamenotes"]
 [ext_resource type="Script" path="res://mods/ring/scripts/notes.gd" id="28_notes"]
+[ext_resource type="Script" path="res://Scripts/Depth/DepthScreen.cs" id="29_depthscreen"]
+[ext_resource type="Script" path="res://Scripts/Depth/GameDepth.cs" id="30_gamedepth"]
+[ext_resource type="Script" path="res://Scripts/Depth/LayerScreen.cs" id="31_layerscreen"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_glass"]
 material = ExtResource("24_glass")
@@ -87,6 +90,27 @@ Opening = NodePath("../Opening")
 OpeningRadius = 0.2965
 KnownCircle = Vector3(0.5, 0.8356, 0.491)
 KnownAspect = 1.77778
+
+[node name="DepthScreen" type="Node" parent="." node_paths=PackedStringArray("Capture", "Screen", "Opening")]
+script = ExtResource("29_depthscreen")
+Capture = NodePath("../GameCapture")
+Screen = NodePath("../Model/Body/Screen")
+Material = ExtResource("2_display")
+Opening = NodePath("../Opening")
+OpeningRadius = 0.2965
+
+[node name="Layers" type="Node" parent="." node_paths=PackedStringArray("Screen", "Opening")]
+script = ExtResource("31_layerscreen")
+Screen = NodePath("../Model/Body/Screen")
+Opening = NodePath("../Opening")
+OpeningRadius = 0.2965
+
+[node name="GameDepth" type="Node" parent="." node_paths=PackedStringArray("Capture", "Fit", "Screen", "LayerScreens")]
+script = ExtResource("30_gamedepth")
+Capture = NodePath("../GameCapture")
+Fit = NodePath("../CircleFit")
+Screen = NodePath("../DepthScreen")
+LayerScreens = [NodePath("../Layers")]
 
 [node name="ScoreBanner" type="MeshInstance3D" parent="." node_paths=PackedStringArray("Capture", "Fit", "GameState")]
 transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 2.03, 0.0)
@@ -175,7 +199,7 @@ PageOrder = 110
 GameResolution = Vector2i(1080, 1920)
 MinResolutionScale = 0.45
 
-[node name="Rows" type="Node" parent="Settings" node_paths=PackedStringArray("page", "touch_cells", "lights", "panel_light", "mirror", "cabinet_light", "idle_screen", "circle_fit", "banner")]
+[node name="Rows" type="Node" parent="Settings" node_paths=PackedStringArray("page", "touch_cells", "lights", "panel_light", "mirror", "cabinet_light", "idle_screen", "circle_fit", "banner", "depth", "depth_screen", "layers")]
 script = ExtResource("9_settings")
 page = NodePath("..")
 touch_cells = NodePath("../../TouchRing")
@@ -187,6 +211,9 @@ idle_screen = NodePath("../../IdleScreen")
 glowing = Array[ShaderMaterial]([ExtResource("19_body"), ExtResource("20_parts")])
 circle_fit = NodePath("../../CircleFit")
 banner = NodePath("../../ScoreBanner")
+depth = NodePath("../../GameDepth")
+depth_screen = NodePath("../../DepthScreen")
+layers = NodePath("../../Layers")
 
 [node name="CardReader" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.67984, 0.73336, 0, -0.73336, 0.67984, -0.2811, 0.76663, 0.20884)

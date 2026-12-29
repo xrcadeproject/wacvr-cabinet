@@ -39,9 +39,11 @@ The light lines of the control panel follow the game's I/O board (bytes 4, 5 and
 | Tab | Settings |
 |---|---|
 | Play | **Start game** and **Stop game**, with whether the game is off, starting, running or stopping. Enter, the key most loaders show a card with. Test, Service, Coin, Volume up and down, sent as keys or by the I/O board |
-| Look | Brightness and warmth of the picture, statistics banner, cabinet lights (on by default; dark while the game does not run), ring LED brightness. Groups: ring LEDs, their colours from the game, panel light, cabinet brightness (More lights); fit to the opening, idle screen, reflections (Screen) |
+| Look | Brightness and warmth of the picture, statistics banner, the 3D effect and its depth, cabinet lights (on by default; dark while the game does not run), ring LED brightness. Groups: ring LEDs, their colours from the game, panel light, cabinet brightness (More lights); fit to the opening, idle screen, reflections (Screen) |
 | Touch | Size and height of the touch cells, show touch cells, whether hands stop at the cabinet. Group: the vibration strength of the touch, taps, holds, slides, snaps and chains (Vibration) |
 | Setup | Program, start file and custom resolution. Groups: card file and card key (Card reader); keys of the buttons (Button keys); **Send operator buttons by**, **I/O board program**, **Emulate the I/O board** (I/O board); English number format, capture frame limit, serial port speed (Advanced) |
+
+**3D effect (experimental)** is on the tab **Look**, off by default: one switch and one **Depth** slider (100 %, 20 to 150 % in steps of 10). During a song the picture goes back behind the glass as a measured tunnel. In every other screen it is shown as up to five 2.5D layers. Nothing comes out of the glass, and other players see the flat picture.
 
 The **statistics banner** above the cabinet shows what a game draws below its round play field while a song plays. It stays closed when there is nothing.
 

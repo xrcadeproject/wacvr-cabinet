@@ -17,6 +17,9 @@ const PanelLight := preload("res://mods/ring/scripts/panel_light.gd")
 @export var glowing: Array[ShaderMaterial]
 @export var circle_fit: Node
 @export var banner: Node
+@export var depth: Node
+@export var depth_screen: Node
+@export var layers: Node
 
 @onready var _cabinet_light_energy := cabinet_light.light_energy
 
@@ -34,8 +37,12 @@ func _has_power() -> bool:
 
 
 func _on_phase_changed(cabinet_id: String, old: int, new: int) -> void:
-	if cabinet_id == XRCade.GetCabinetId(self) and (old == GamePhase.NotRunning) != (new == GamePhase.NotRunning):
+	if cabinet_id != XRCade.GetCabinetId(self):
+		return
+	if (old == GamePhase.NotRunning) != (new == GamePhase.NotRunning):
 		_apply()
+	else:
+		_apply_depth()
 
 
 func _add_rows() -> void:
@@ -53,6 +60,10 @@ func _add_rows() -> void:
 	page.AddTab("Look")
 	page.AddRows("picture")
 	page.AddNumberedChoice("statistics", "Statistics banner", ["Off", "While playing", "Always"], 1)
+	page.AddBool("effect_3d", "3D effect (experimental)", false)
+	page.SetHint("effect_3d", "The picture goes back behind the glass.")
+	page.AddNumber("effect_3d_depth", "Depth", 100, 20, 150, 10, "%")
+	page.SetNeeds("effect_3d_depth", "effect_3d")
 	page.AddBool("lights", "Cabinet lights", true)
 	page.SetHint("lights", "They light up when the game runs and go dark when it stops.")
 	page.AddNumber("led_brightness", "Ring LED brightness", 2, 0.1, 8, 0.1, "x")
@@ -117,6 +128,19 @@ func _apply() -> void:
 	_show_glow(lights_on)
 	circle_fit.Enabled = page.GetValue("fit_picture")
 	banner.Mode = page.GetValue("statistics")
+	_apply_depth()
+
+
+# A song gets the estimated tunnel, the flat picture's layers in every other screen of the game.
+func _apply_depth() -> void:
+	var percent: float = page.GetValue("effect_3d_depth")
+	layers.TotalDepth = 0.30 * percent / 100.0
+	depth_screen.Strength = percent / 100.0
+	if not page.GetValue("effect_3d"):
+		depth.Mode = 0
+		return
+	var phase: int = GameStates.GetPhase(XRCade.GetCabinetId(self))
+	depth.Mode = 1 if phase in [GamePhase.Playing, GamePhase.Unknown] else 3
 
 
 # The materials are shared with the next instance of the scene.

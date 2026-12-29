@@ -9,6 +9,8 @@
 
 No names of real games, makers or loaders, in files, commits or branch names. No game files. Write "WACVR" or "the game".
 
+**No generative AI on the model.** The creator of the WACVR model does not want it modified any further with AI of any kind. Pull requests that change `Models/`, `Source/` or `tools/generate-ring-cabinet.py` with it are not accepted. Details: [AGENTS.md](AGENTS.md#do-not-change-the-model).
+
 ## Commits
 
 One change for each commit. The message is a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/):

@@ -74,10 +74,10 @@ To try the package file: `godot --headless --xr-mode off --path . --script res:/
 
 The rules for commits and version numbers are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Every push to `main` makes a preview, for players who chose the preview channel. For a release:
+Every push to `dev` makes a preview, for players who chose the preview channel. When the preview is good, `dev` is merged into `main`. For a release:
 
 1. Describe the changes below `## Unreleased` in `CHANGELOG.md`. Raise `min_api` in `manifest.json` when the cabinet uses something newer.
-2. On GitHub, open **Actions**, **Release**, **Run workflow**, choose **release** and type the version, such as `1.0.1`.
+2. On GitHub, open **Actions**, **Release**, **Run workflow**, keep the branch `main`, choose **release** and type the version, such as `1.0.1`.
 
 The workflow sets the version, makes the package and the release. Players get it as an update.
 

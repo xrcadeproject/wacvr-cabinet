@@ -17,7 +17,7 @@ It needs XRCade with API 5 or newer. Settings of the cabinet from an older XRCad
 
 ## Touch
 
-- The game must open the touch ports itself. If a loader or an IO DLL emulates the touch panel, turn that emulation off.
+- It does not matter whether a loader or an IO DLL emulates the touch panel: while XRCade runs, the touch comes from XRCade.
 - The right half of the ring is on port `COM3`, the left half on `COM4`, both with 115200 baud. The PC needs no real port.
 - Cells 1 to 120 are the left half, 121 to 240 the right one. Cells 1 to 30 and 121 to 150 lie next to the screen.
 - Start XRCade before the game, or restart the game when touch does not react.

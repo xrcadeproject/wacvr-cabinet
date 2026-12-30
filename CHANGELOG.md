@@ -22,7 +22,7 @@
 ### Fixed
 
 - Touch works next to a loader that emulates the touch panel. That emulation no longer has to be off.
-- The ring shows the game's colours without an LED board and without a loader that emulates one, when the game's profile names the function that opens the board.
+- The ring shows the game's colours without a game profile ([#2](https://github.com/xrcadeproject/wacvr-cabinet/issues/2)), without an LED board and without a loader that emulates one. Needs XRCade 0.3.0.
 - Touch works when XRCade is busy while the game starts. The game gave up on its touch panel when an answer came late, and touch stayed off until the next start.
 
 ## 1.0.0

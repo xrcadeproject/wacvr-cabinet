@@ -140,6 +140,7 @@ BaudRate = 115200
 
 [node name="GameLeds" type="Node" parent="."]
 script = ExtResource("10_leds")
+LedDefinition = "{ \"module\": \"USBIntLED.dll\", \"function\": \"USBIntLED_set\", \"argument\": 2, \"offset\": 4, \"count\": 480, \"format\": \"rgbx\", \"open\": { \"function\": \"USBIntLED_Init\", \"result\": 1 } }"
 
 [node name="RingLights" type="Node" parent="." node_paths=PackedStringArray("model", "game_leds")]
 script = ExtResource("6_lights")

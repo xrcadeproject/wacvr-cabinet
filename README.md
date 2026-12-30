@@ -28,7 +28,7 @@ Sent as keys, the buttons only work when their keys are the ones your loader lis
 
 ## Lights
 
-The ring shows the colours that the game sends to its LED board. XRCade needs a profile for the game that names the LED function, with 480 LEDs, two per cell. See [game-state.md](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md#led-colours). Without it, touched cells light up white and fade out.
+The ring shows the colours that the game sends to its LED board. This needs XRCade 0.3.0, but no game profile and no LED board. Start XRCade before the game. If your own [profile](https://github.com/xrcadeproject/xrcade/blob/main/docs/game-state.md#led-colours) has `leds`, those count, with 480 LEDs, two per cell. While no colours arrive, touched cells light up white and fade out.
 
 **Cabinet lights** is on by default. The lights are dark while the game does not run and light up when it runs.
 
